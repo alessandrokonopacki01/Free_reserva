@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src data: blob:; connect-src 'none'; worker-src blob: 'self' https://cdn.jsdelivr.net; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Converta documentos Word e PDF localmente, sem enviar arquivos.">
+<title>Contrata PDF | Contrata Reserva</title>
+<link rel="icon" href="img/logo-contrata.png">
+<link rel="stylesheet" href="pdf.css">
+<script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.6/dist/docx-preview.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.umd.cjs"></script>
+<script type="module" src="pdf.js"></script>
+</head>
+<body>
+<header class="top"><a href="index.html"><strong>CONTRATA</strong> RESERVA</a><a href="index.html">Voltar ao portal</a></header>
+<main>
+<section class="intro">
+<span class="eyebrow">FERRAMENTAS GRATUITAS</span>
+<h1>Contrata <em>PDF</em></h1>
+<p>Converta seus documentos sem cadastro e sem enviar arquivos para servidores.</p>
+</section>
+<section class="tools" aria-label="Escolha a conversão">
+<button type="button" class="tool" id="wordMode" aria-pressed="true"><span>DOCX → PDF</span><strong>Word para PDF</strong><small>Visualize e salve como PDF</small></button>
+<button type="button" class="tool" id="pdfMode" aria-pressed="false"><span>PDF → DOCX</span><strong>PDF para Word</strong><small>Extraia texto editável</small></button>
+</section>
+<section class="panel">
+<h2 id="modeTitle">Word para PDF</h2>
+<p id="hint">Selecione um arquivo .docx e confira a visualização antes de salvar.</p>
+<label class="drop" id="drop" for="file"><strong>Selecionar documento</strong><span>ou arraste um arquivo até aqui</span><input type="file" id="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
+<p id="filename">Nenhum arquivo selecionado. Limite: 20 MB.</p>
+<div class="actions"><button id="convert" type="button" disabled>Preparar PDF</button><button id="print" type="button" hidden>Salvar como PDF</button><button id="clear" type="button" class="secondary">Limpar</button></div>
+<p id="status" role="status" aria-live="polite"></p>
+<p class="privacy">🔒 Processamento local. Nenhum documento é enviado, armazenado pelo site ou associado à sua conta.</p>
+</section>
+<section class="preview-panel" id="previewPanel" hidden><h2>Prévia do documento</h2><div id="preview"></div></section>
+<section class="notice"><h2>Sobre a versão inicial</h2><p>Word para PDF utiliza a impressão do navegador. PDF para Word reconstrói texto e quebras de página, não o layout original. PDFs digitalizados precisam de OCR, ainda não disponível. Tabelas, imagens, fórmulas e fontes podem perder fidelidade. O carregamento inicial das bibliotecas exige internet.</p></section>
+</main>
+<footer>Contrata Reserva · Ferramentas para o dia a dia</footer>
+</body>
+</html>
