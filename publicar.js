@@ -1,59 +1,116 @@
-import { db } from "./firebase.js";
+import { auth } from "./firebase.js";
 
 import {
-    collection,
-    addDoc,
-    Timestamp
-}
-from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+    GoogleAuthProvider,
+    signInWithPopup,
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
 const botao = document.getElementById("btnPublicar");
 
-botao.addEventListener("click", async () => {
-    const nome = document.getElementById("nome").value.trim();
-    const telefone = document.getElementById("telefone").value.trim();
-    const categoria = document.getElementById("categoria").value;
-    const cidade = document.getElementById("cidade").value;
-    const titulo = document.getElementById("titulo").value.trim();
-    const descricao = document.getElementById("descricao").value.trim();
+const provider = new GoogleAuthProvider();
 
-    if (!nome || !telefone || !titulo || !descricao) {
-        alert("Preencha todos os campos");
-        return;
+const idPublicacao = crypto.randomUUID();
+
+let ocupado = false;
+
+botao.disabled = true;
+
+function atualizarBotao() {
+
+    botao.disabled = ocupado;
+
+    botao.textContent = auth.currentUser
+        ? "Publicar anúncio"
+        : "Entrar com Google para publicar";
+}
+
+onAuthStateChanged(auth, atualizarBotao);
+
+async function chamarAPI(dados) {
+
+    const token = await auth.currentUser.getIdToken();
+
+    const resposta = await fetch("/api/contrata", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify(dados)
+    });
+
+    const resultado = await resposta.json();
+
+    if (!resposta.ok) {
+        throw new Error(resultado.erro || "Erro na operação");
     }
+
+    return resultado;
+}
+
+botao.addEventListener("click", async () => {
+
+    if (ocupado) return;
+
+    ocupado = true;
+    botao.disabled = true;
 
     try {
-        botao.innerText = "Publicando...";
-        botao.disabled = true;
 
-        await addDoc(collection(db, "anuncios"), {
-            nome,
-            telefone,
-            categoria,
-            titulo,
-            descricao,
-            cidade,
-            status: "ativo",
+        if (!auth.currentUser) {
 
-            instagram: {
-                status: "pendente",
-                publicado: false
-            },
+            await signInWithPopup(auth, provider);
 
-            criadoEm: Timestamp.now(),
-            expiraEm: Timestamp.fromMillis(
-                Date.now() + (24 * 60 * 60 * 1000)
-            )
+            await chamarAPI({
+                acao: "cadastro"
+            });
+
+            alert("Login realizado! Agora você pode publicar.");
+
+            return;
+        }
+
+        botao.textContent = "Publicando...";
+
+        const resultado = await chamarAPI({
+
+            acao: "publicar",
+
+            id: idPublicacao,
+
+            nome: document.getElementById("nome").value,
+
+            telefone: document.getElementById("telefone").value,
+
+            categoria: document.getElementById("categoria").value,
+
+            cidade: document.getElementById("cidade").value,
+
+            titulo: document.getElementById("titulo").value,
+
+            descricao: document.getElementById("descricao").value
         });
 
-        alert("Serviço publicado!");
-        window.location.href = "index.html";
-    }
-    catch (error) {
-        console.error(error);
-        alert("Erro ao publicar");
+        if (resultado.notificacao === "falhou") {
 
-        botao.innerText = "Publicar Serviço";
-        botao.disabled = false;
+            alert("Serviço publicado! O aviso push não pôde ser enviado.");
+
+        } else {
+
+            alert("Serviço publicado com sucesso!");
+        }
+
+        window.location.href = "index.html";
+
+    } catch (erro) {
+
+        alert(erro.message);
+
+    } finally {
+
+        ocupado = false;
+
+        atualizarBotao();
     }
 });
