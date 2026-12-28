@@ -1773,3 +1773,54 @@ if (listaColaboradoresAdmin) {
         }
     );
 }
+document
+    .getElementById("btnExportarEmails")
+    .addEventListener("click", () => {
+
+        if (
+            auth.currentUser?.email !== ADMIN_EMAIL ||
+            !auth.currentUser?.emailVerified
+        ) {
+            return;
+        }
+
+        const emails = [...new Set(
+
+            profissionais
+                .map(p => String(p.email || "")
+                    .trim()
+                    .toLowerCase())
+
+                .filter(email =>
+                    /^[a-z0-9][a-z0-9._%+-]*@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)
+                )
+
+        )];
+
+        if (!emails.length) {
+            alert("Nenhum e-mail encontrado.");
+            return;
+        }
+
+        const csv = "email\n" + emails.join("\n");
+
+        const arquivo = new Blob([csv], {
+            type: "text/csv;charset=utf-8;"
+        });
+
+        const url = URL.createObjectURL(arquivo);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "emails_contrata.csv";
+
+        link.click();
+
+        setTimeout(() => {
+            URL.revokeObjectURL(url);
+        }, 1000);
+
+        alert(`${emails.length} e-mails exportados!`);
+
+    });
