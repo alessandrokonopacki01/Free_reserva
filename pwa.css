@@ -1,0 +1,41 @@
+.pwa-install {
+    margin-top: 18px;
+}
+
+.pwa-install[hidden],
+.pwa-install-help[hidden] {
+    display: none !important;
+}
+
+.pwa-install-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 11px 16px;
+    border: 1px solid #88702b;
+    border-radius: 10px;
+    background: transparent;
+    color: #ffd43b;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.pwa-install-button:hover {
+    background: #302816;
+    border-color: #ffd43b;
+}
+
+.portal-hero .pwa-install-help {
+    margin: 12px 0 0;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+@media (max-width: 620px) {
+    .pwa-install-button {
+        width: 100%;
+    }
+}

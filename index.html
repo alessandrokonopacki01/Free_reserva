@@ -16,6 +16,21 @@
 
     <link rel="stylesheet" href="style.css">
 
+    <link rel="manifest" href="./manifest.webmanifest">
+
+<meta name="theme-color" content="#050505">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<meta name="apple-mobile-web-app-title" content="Contrata">
+
+<link rel="apple-touch-icon"
+      href="./img/pwa/icon-192.png">
+
+<link rel="stylesheet" href="./pwa.css">
+
+<script src="./pwa.js" defer></script>
+
     <script src="https://www.youtube.com/iframe_api"></script>
 </head>
 
@@ -69,6 +84,23 @@
                     Explorar oportunidades ↓
                 </a>
             </div>
+            <div class="pwa-install" id="instalar-app" hidden>
+
+    <button
+        class="pwa-install-button"
+        id="btnInstalarContrata"
+        type="button">
+        ↓ Instalar aplicativo
+    </button>
+
+    <p
+        class="pwa-install-help"
+        id="ajudaInstalacao"
+        role="status"
+        hidden>
+    </p>
+
+</div>
         </div>
 
 <div class="portal-hero-selo">
