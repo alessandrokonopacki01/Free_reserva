@@ -145,6 +145,112 @@ export default async function handler(req, res) {
         }
 
         // PUBLICAÇÃO DO SERVIÇO
+
+        if (acao === "reativar") {
+
+    if (usuario.email !== "alessandrokonopacki@gmail.com") {
+
+        return res.status(403).json({
+            erro: "Acesso exclusivo do administrador."
+        });
+    }
+
+    const id = dados.id;
+
+    if (
+        typeof id !== "string" ||
+        !/^[a-zA-Z0-9_-]{1,128}$/.test(id)
+    ) {
+        return res.status(400).json({
+            erro: "Anúncio inválido."
+        });
+    }
+
+    const ref = db.collection("anuncios").doc(id);
+
+    const anuncio = await db.runTransaction(async tx => {
+
+        const registro = await tx.get(ref);
+
+        if (!registro.exists) {
+            throw Object.assign(
+                new Error("Anúncio não encontrado."),
+                { statusCode: 404 }
+            );
+        }
+
+        const anterior = registro.data();
+
+        const agora = Date.now();
+
+        // Evita reativar e notificar duas vezes.
+        if (
+            anterior.status === "ativo" &&
+            anterior.expiraEm?.toMillis() > agora
+        ) {
+            return null;
+        }
+
+        tx.update(ref, {
+
+            status: "ativo",
+
+            expiraEm: admin.firestore.Timestamp
+                .fromMillis(agora + 86400000),
+
+            "instagram.publicado": false,
+
+            "instagram.status": "pendente"
+        });
+
+        return anterior;
+    });
+
+    if (!anuncio) {
+
+        return res.json({
+            sucesso: true,
+            notificacao: "ja_processada"
+        });
+    }
+
+    let notificacao = "aceita";
+
+    try {
+
+        await admin.messaging().send({
+
+            topic: TOPICO,
+
+            notification: {
+                title: "Oportunidade disponível novamente!",
+                body: "Um serviço foi reativado na Contrata. Confira!"
+            },
+
+            webpush: {
+
+                notification: {
+                    icon: `${SITE}/img/pwa/icon-192.png`
+                },
+
+                fcmOptions: {
+                    link: `${SITE}/index.html#oportunidades`
+                }
+            }
+        });
+
+    } catch (erro) {
+
+        console.error("Erro na notificação:", erro.code);
+
+        notificacao = "falhou";
+    }
+
+    return res.json({
+        sucesso: true,
+        notificacao
+    });
+}
         if (acao === "publicar") {
 
             const nome = String(dados.nome || "").trim();

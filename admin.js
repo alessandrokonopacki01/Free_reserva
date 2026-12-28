@@ -514,27 +514,41 @@ async function alterarStatusAnuncio(
             anuncioId
         );
 
-        if (novoStatus === "ativo") {
-            const novaExpiracao = new Date();
+ if (novoStatus === "ativo") {
 
-            novaExpiracao.setHours(
-                novaExpiracao.getHours() + 24
-            );
+    const token = await auth.currentUser.getIdToken();
 
-            await updateDoc(referencia, {
-                status: "ativo",
+    const resposta = await fetch("/api/contrata", {
 
-                expiraEm: Timestamp.fromDate(
-                    novaExpiracao
-                ),
+        method: "POST",
 
-                // Faz o anúncio aparecer novamente
-                // na página stories.html
-                "instagram.publicado": false,
-                "instagram.status": "pendente"
-            });
-        }
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        },
 
+        body: JSON.stringify({
+            acao: "reativar",
+            id: anuncioId
+        })
+    });
+
+    const resultado = await resposta.json();
+
+    if (!resposta.ok) {
+
+        throw new Error(
+            resultado.erro || "Erro ao reativar"
+        );
+    }
+
+    if (resultado.notificacao === "falhou") {
+
+        alert(
+            "Anúncio reativado, mas a notificação não foi enviada."
+        );
+    }
+}
         if (novoStatus === "expirado") {
             await updateDoc(referencia, {
                 status: "expirado",
