@@ -84,7 +84,7 @@
                     Explorar oportunidades ↓
                 </a>
             </div>
-            <div class="pwa-install" id="instalar-app" hidden>
+<div class="pwa-install" id="instalar-app" hidden>
 
     <button
         class="pwa-install-button"
@@ -99,6 +99,34 @@
         role="status"
         hidden>
     </p>
+
+</div>
+
+<div class="pwa-install">
+
+    <button
+        id="btnAtivarNotificacoes"
+        class="pwa-install-button"
+        type="button"
+        disabled>
+        🔔 Ativar notificações
+    </button>
+
+    <button
+        id="btnDesativarNotificacoes"
+        class="pwa-install-button"
+        type="button"
+        disabled>
+        Desativar notificações
+    </button>
+
+    <p id="statusNotificacoes" role="status"></p>
+
+    <textarea
+        id="tokenTestePush"
+        readonly
+        hidden>
+    </textarea>
 
 </div>
         </div>
@@ -297,6 +325,7 @@
     </div>
     <script type="module" src="auth.js"></script>
     <script type="module" src="app.js"></script>
+    <script type="module" src="notificacoes.js"></script>
 </body>
 
 </html>

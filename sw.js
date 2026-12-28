@@ -1,4 +1,22 @@
-const CACHE = "contrata-reserva-offline-v1";
+
+importScripts(
+    "https://www.gstatic.com/firebasejs/12.0.0/firebase-app-compat.js"
+);
+
+importScripts(
+    "https://www.gstatic.com/firebasejs/12.0.0/firebase-messaging-compat.js"
+);
+
+firebase.initializeApp({
+    apiKey: "AIzaSyAMsIZftBOCuiFtvz3d76KHTxDGrxi9HYo",
+    authDomain: "free-reserva.firebaseapp.com",
+    projectId: "free-reserva",
+    storageBucket: "free-reserva.firebasestorage.app",
+    messagingSenderId: "237651406510",
+    appId: "1:237651406510:web:16128bc07001ee0391473f"
+});
+
+firebase.messaging();const CACHE = "contrata-reserva-offline-v1";
 const OFFLINE = new URL(
     "offline.html",
     self.registration.scope
